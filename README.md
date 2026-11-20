@@ -30,7 +30,7 @@ content/
 media/
   beats/              previews MP3 de los beats
   projects/           audio de los proyectos destacados
-  covers/             portadas de los proyectos
+  covers/             portadas de los proyectos y de los beats
   studio/             fotos del estudio y audios de «antes y después»
   radio/              cuñas de voz de Radio 7TY
   wall/               portadas del muro
@@ -78,7 +78,7 @@ Desde `https://TU-WEB/admin/` 7TY puede, sin tocar código:
 
 - **Inicio:** la lista de lanzamiento. Marca qué falta antes de lanzar (datos legales, enlaces de BeatStars, audio de los proyectos, GoatCounter) y qué es recomendable u opcional, con un botón para ir a cada sitio.
 
-- **Beats:** arrastra uno o varios MP3/M4A a la zona rosa y se preparan todos a la vez: el nº y el nombre salen del nombre del archivo, y el BPM y el tono se detectan analizando el audio (si el nombre ya los trae, como `333 Sugarbaby 94bpm F#m.mp3`, se usan esos). Revísalos antes de añadirlos: el BPM a veces sale al doble o a la mitad (hay un botón con la alternativa) y el tono puede confundirse con uno cercano. También puedes subir de uno en uno con el formulario, editar, marcar como vendido, ocultar o borrar. En la web salen 10 al azar en cada visita.
+- **Beats:** arrastra uno o varios MP3/M4A a la zona rosa y se preparan todos a la vez: el nº y el nombre salen del nombre del archivo, y el BPM y el tono se detectan analizando el audio (si el nombre ya los trae, como `333 Sugarbaby 94bpm F#m.mp3`, se usan esos). Revísalos antes de añadirlos: el BPM a veces sale al doble o a la mitad (hay un botón con la alternativa) y el tono puede confundirse con uno cercano. También puedes subir de uno en uno con el formulario, editar, marcar como vendido, ocultar o borrar. Cada beat puede llevar **portada** (si no tiene, la web genera una con la inicial y el estilo rosa) y se puede **★ destacar**. En la web salen primero los destacados y después los últimos que subes, 12 en total; con el buscador y los estilos se ven todos. Debajo hay un acceso compacto al catálogo completo de BeatStars.
 - **Proyectos:** añadir, editar, reordenar, ocultar o borrar los temas destacados, con su audio, portada, streams, año, enlace de Spotify y qué hizo 7TY en cada uno (producción, mezcla, master…). El tema con más streams sale solo en la portada. Sin portada sale la inicial del tema.
 - **Bio:** el texto (línea en blanco entre párrafos, `**así**` para resaltar en rosa), las cifras de streams y oyentes, y el **presskit en PDF**. El PDF nuevo sustituye al anterior en la misma dirección (`media/presskit/7ty-presskit.pdf`), así que los enlaces que ya hayas mandado siguen funcionando.
 - **Tienda:** perfil de BeatStars, número de beats que tiene allí y precio "desde".
@@ -116,11 +116,20 @@ Si pierdes el móvil o crees que alguien tiene el token: GitHub → *Fine-graine
 
 ## Para quien visita la web
 
+- **Pestañas:** la web no es un scroll largo: la barra de arriba (o el logo 7TY en el móvil) abre cada sección por separado: Inicio, Beats (con licencias y «Hecho con 7TY»), Proyectos, Estudio (con los packs), Bio y Contacto (con FAQ y condiciones). Cada una tiene su dirección (`7tymusic.com/#beats`), el botón de atrás vuelve a la anterior y lo que suena no se corta al cambiar.
 - **Cabina:** el botón del micro en cada beat abre una cabina para grabar la voz encima con el micrófono (cuenta atrás, efecto de voz, ajuste de sincronía) y descargar la toma en WAV. Todo pasa en el dispositivo de quien graba: no se sube nada.
 - **Favoritos:** el corazón guarda beats en ese navegador; la lista se puede compartir con un enlace (`#favs-319,328`).
 - **Destellos:** hay 7 escondidos por la web. Quien los encuentra todos ve el premio de la pestaña Secretos.
 - **Modo noche:** de 22:00 a 6:00 (hora de cada visitante) la portada cambia: cielo estrellado, «Sesión nocturna» y un beat de la noche distinto cada día.
 - **Salvapantallas:** en ordenador, tras 90 segundos sin tocar nada, salen estrellas y el logo rebotando. Si suena algo, enseña qué está sonando.
+
+## Pantalla de carga (7TY.OS)
+
+La primera vez que alguien entra en cada visita, la web «arranca»: unas líneas de sistema con datos reales, el neón 7TY.OS y una barra que avanza según se cargan de verdad los beats, los proyectos, la radio y la portada. Dura unos 2 segundos y se salta con un clic, una tecla o un toque.
+
+- No sale al entrar por un enlace directo a un beat o a un texto legal, ni en la vista previa del panel.
+- Con el movimiento reducido activado en el sistema, sale fija medio segundo.
+- `?boot=0` al final de la dirección la quita; `?boot=1` la fuerza (para enseñarla o grabarla). Para grabar el tráiler, `?boot=1&bootbeat=429` hace que la barra salte cada 429 ms, al ritmo del beat.
 
 ## Radio 7TY
 

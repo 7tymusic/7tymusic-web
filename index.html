@@ -20,6 +20,70 @@
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
+<div class="boot" id="boot" hidden aria-hidden="true">
+  <pre class="boot-bios" id="boot-bios"></pre>
+  <div class="boot-core">
+    <div class="boot-logo"><span class="neon">7TY</span><span class="boot-os">.OS</span></div>
+    <div class="boot-bar"><b id="boot-bar"></b></div>
+    <p class="boot-st" id="boot-st">iniciando 7TY.OS…</p>
+  </div>
+  <div class="boot-foot"><span>© 2026 7TY · 7tymusic.com</span><span id="boot-skip">pulsa una tecla para saltar</span></div>
+</div>
+<script id="boot-js">
+/* arranque de 7TY.OS: sale una vez por visita; la barra avanza con la carga real (window.BOOT la marca).
+   ?boot=1 la fuerza (y &bootbeat=429 fija un salto cada 429 ms, para grabar el tráiler); ?boot=0 la quita */
+(function () {
+  var el = document.getElementById('boot'), q = location.search, noop = function () {};
+  var force = /[?&]boot=1(&|$)/.test(q), off = /[?&]boot=0(&|$)/.test(q), beat = +((q.match(/[?&]bootbeat=(\d{2,4})(&|$)/) || [])[1] || 0);
+  var seen = false; try { seen = sessionStorage.getItem('7ty-booted') === '1'; } catch (e) {}
+  var deep = /^#(beat-|favs-|aviso-legal$|privacidad$|cookies$)/.test(location.hash || '');
+  if (!el || off || (!force && (seen || deep || navigator.webdriver || /[?&]preview=1(&|$)/.test(q)))) { window.BOOT = noop; return; }
+  try { sessionStorage.setItem('7ty-booted', '1'); } catch (e) {}
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var root = document.documentElement, bar = document.getElementById('boot-bar'), st = document.getElementById('boot-st'), bios = document.getElementById('boot-bios');
+  var ORDER = ['beats', 'projects', 'radio', 'fonts'], ST = ['cargando beats…', 'calentando la cabina…', 'sintonizando la radio…', 'listo.'];
+  var done = {}, count = 0, shown = 0, ended = false, lines = 0, beatsN = null, timers = [];
+  for (var i = 0; i < 20; i++) bar.appendChild(document.createElement('i'));
+  if (window.matchMedia && matchMedia('(hover: none)').matches) document.getElementById('boot-skip').textContent = 'toca para saltar';
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function fill(n) { var k = [0, 5, 12, 17, 20][n]; for (var j = 0; j < 20; j++) bar.children[j].className = j < k ? 'on' : ''; st.textContent = n ? ST[n - 1] : 'iniciando 7TY.OS…'; }
+  function printBios() {
+    var L = ['7TY.OS v7.0 — prod.7ty', 'memoria rosa ............ 7777 KB OK', 'beats ................... ' + (beatsN === null ? 'OK' : beatsN), 'radio ................... en el aire'];
+    bios.textContent = L.slice(0, lines).join('\n');
+  }
+  window.BOOT = function (name, n) {
+    if (name === 'beats' && typeof n === 'number' && n > 0) { beatsN = n; if (lines) printBios(); }
+    if (ORDER.indexOf(name) >= 0 && !done[name]) { done[name] = 1; count++; }
+  };
+  function finish() {
+    if (!el.parentNode) return;
+    timers.forEach(clearTimeout); timers = [];
+    window.removeEventListener('keydown', skip, true); window.removeEventListener('pointerdown', skip, true);
+    el.parentNode.removeChild(el); root.classList.remove('booting'); window.BOOT = noop;
+    var h = document.querySelector('.hero .neon.mega');
+    if (h && !still) { h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; }
+  }
+  function exit() { if (ended) return; ended = true; el.classList.add('out'); later(finish, still ? 150 : 250); }
+  function skip() { if (ended) return; timers.forEach(clearTimeout); timers = []; exit(); }
+  function tick() {
+    if (ended) return;
+    if (beat || count > shown) { shown++; fill(shown); }
+    if (shown >= 4) { later(exit, beat || 200); return; }
+    later(tick, beat || 250);
+  }
+  el.hidden = false; root.classList.add('booting');
+  window.addEventListener('keydown', skip, true); window.addEventListener('pointerdown', skip, true);
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else window.addEventListener('load', r); });
+  Promise.all([fonts, loaded]).then(function () { window.BOOT('fonts'); }, function () { window.BOOT('fonts'); });
+  if (still) { el.classList.add('on', 'still'); fill(4); later(exit, 500); return; }
+  [0, 100, 200, 300].forEach(function (t) { later(function () { lines++; printBios(); }, t); });
+  later(function () { bios.textContent = ''; lines = 0; fill(0); el.classList.add('on'); }, 500);
+  later(tick, beat ? 800 + beat : 1050);
+  later(function () { if (!ended) { shown = 4; fill(4); later(exit, 200); } }, 4500);
+})();
+</script>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="s-wings" viewBox="0 0 600 300"><g><path d="M314 136 L315 133 L315 129 L316 125 L317 121 L318 117 L318 114 L319 110 L320 106 L322 103 L323 99 L324 96 L326 92 L327 89 L329 85 L331 82 L333 79 L335 76 L337 72 L340 69 L342 67 L345 64 L348 61 L350 58 L353 56 L356 54 L360 51 L363 49 L366 47 L366 47 L363 49 L359 50 L355 52 L352 54 L349 56 L345 58 L342 61 L339 63 L336 66 L333 69 L330 72 L328 75 L325 78 L323 81 L320 85 L318 88 L316 92 L314 96 L312 99 L311 103 L309 107 L308 111 L306 114 L305 118 L304 122 L303 126 L302 130 L301 134Z M316 145 L319 140 L323 134 L327 129 L330 123 L334 118 L338 113 L342 107 L346 102 L351 97 L355 92 L359 87 L364 83 L369 78 L373 73 L378 69 L383 65 L388 60 L394 56 L399 52 L405 49 L410 45 L416 42 L422 38 L428 35 L434 32 L440 30 L446 27 L452 25 L452 25 L446 26 L439 28 L433 30 L426 32 L420 35 L413 37 L407 40 L401 43 L395 46 L389 50 L383 53 L378 57 L372 61 L366 65 L361 69 L356 74 L350 78 L345 83 L340 88 L335 92 L330 97 L326 102 L321 107 L317 113 L312 118 L308 123 L304 129 L299 134Z M364 78 L369 78 L374 78 L379 78 L384 78 L388 77 L393 76 L398 75 L402 74 L407 72 L411 70 L416 68 L420 66 L424 63 L427 60 L427 60 L423 62 L419 64 L415 66 L410 68 L406 69 L402 70 L397 70 L393 71 L388 71 L383 71 L379 71 L374 70 L370 70 L365 69Z M313 153 L319 148 L326 144 L333 140 L340 136 L347 132 L354 128 L362 124 L369 120 L376 116 L383 112 L390 109 L398 105 L405 102 L413 98 L420 95 L428 92 L435 89 L443 86 L450 83 L458 81 L466 78 L474 76 L482 74 L490 72 L498 70 L506 68 L514 66 L522 64 L522 64 L513 65 L505 66 L497 67 L489 68 L481 70 L473 71 L464 73 L456 75 L448 77 L440 79 L432 81 L424 83 L417 86 L409 88 L401 91 L393 94 L385 97 L378 100 L370 103 L362 107 L355 110 L347 113 L340 117 L332 120 L325 124 L317 128 L310 132 L303 135Z M401 100 L406 103 L412 105 L417 106 L423 108 L429 109 L435 110 L440 111 L446 112 L452 112 L458 111 L464 111 L469 110 L475 108 L480 107 L480 107 L475 108 L469 108 L464 109 L458 109 L452 108 L447 107 L441 106 L436 105 L431 104 L425 102 L420 100 L415 97 L410 95 L405 92Z M460 79 L462 75 L465 71 L468 67 L471 63 L474 60 L478 56 L482 53 L485 50 L490 47 L494 45 L494 45 L489 46 L485 49 L480 51 L476 54 L472 57 L468 61 L465 64 L461 68 L458 72 L455 76Z M309 157 L317 156 L326 154 L334 153 L343 151 L351 150 L360 149 L368 147 L377 146 L385 145 L394 144 L402 142 L411 141 L419 140 L428 139 L436 138 L445 138 L453 137 L462 136 L470 135 L479 134 L488 134 L496 133 L505 133 L513 132 L522 132 L530 132 L539 131 L548 131 L548 131 L539 130 L530 130 L522 129 L513 129 L505 129 L496 129 L487 129 L479 129 L470 129 L461 129 L453 129 L444 129 L436 129 L427 130 L418 130 L410 131 L401 131 L392 132 L384 132 L375 133 L366 133 L358 134 L349 135 L341 136 L332 137 L323 137 L315 138 L306 139Z M305 161 L313 162 L321 164 L329 166 L337 167 L345 169 L354 170 L362 172 L370 173 L378 175 L386 176 L394 177 L402 178 L410 179 L418 180 L426 181 L435 182 L443 183 L451 184 L459 185 L467 185 L475 186 L484 186 L492 186 L500 187 L508 187 L516 187 L524 187 L533 187 L533 187 L524 186 L516 185 L508 185 L500 184 L492 183 L484 182 L476 181 L468 179 L460 178 L452 177 L444 175 L436 174 L428 172 L420 171 L412 169 L404 168 L396 166 L388 164 L380 162 L372 160 L365 158 L357 156 L349 154 L341 152 L333 150 L325 148 L318 146 L310 143Z M465 184 L469 188 L473 191 L477 194 L481 197 L485 200 L490 202 L494 204 L499 206 L504 208 L509 209 L509 209 L504 207 L500 205 L495 202 L491 200 L487 197 L483 194 L480 191 L476 187 L473 184 L470 180Z M302 164 L308 168 L314 172 L320 176 L326 179 L332 183 L338 187 L344 190 L351 194 L357 197 L364 200 L370 203 L377 206 L383 209 L390 212 L396 215 L403 217 L410 220 L417 222 L424 224 L430 226 L437 228 L444 229 L451 231 L458 232 L465 233 L472 234 L479 235 L486 235 L486 235 L480 234 L473 232 L466 230 L459 228 L452 226 L446 224 L439 222 L432 220 L426 217 L420 214 L413 212 L407 209 L401 206 L394 202 L388 199 L382 196 L376 192 L370 189 L364 185 L358 181 L353 177 L347 173 L341 169 L336 165 L330 161 L324 157 L319 152 L313 148Z M387 208 L392 206 L396 205 L401 203 L405 201 L410 200 L414 199 L419 198 L424 198 L429 197 L434 197 L438 197 L443 198 L448 199 L453 200 L453 200 L448 198 L443 197 L439 195 L434 194 L429 194 L424 193 L419 193 L414 194 L409 194 L403 195 L399 196 L394 197 L389 198 L384 200Z M300 165 L303 169 L306 174 L309 179 L312 183 L316 188 L319 192 L323 196 L326 200 L330 205 L334 209 L338 213 L342 216 L346 220 L351 224 L355 227 L359 230 L364 234 L369 237 L373 239 L378 242 L383 244 L388 247 L393 249 L399 251 L404 252 L409 254 L414 255 L420 256 L420 256 L415 254 L410 252 L405 250 L400 248 L395 245 L390 243 L386 240 L381 237 L377 234 L373 231 L369 227 L365 224 L361 220 L357 217 L353 213 L350 209 L346 205 L343 201 L340 197 L337 192 L334 188 L331 184 L328 179 L325 175 L323 170 L320 165 L318 161 L315 156Z M350 221 L354 220 L357 220 L361 220 L365 220 L368 220 L372 220 L376 221 L379 221 L383 222 L386 223 L390 224 L393 226 L396 228 L400 230 L400 230 L397 227 L394 225 L391 222 L387 220 L384 219 L380 217 L377 216 L373 215 L369 214 L365 213 L361 213 L357 212 L353 212 L350 212Z M301 165 L301 169 L302 173 L303 176 L304 180 L305 184 L306 187 L307 191 L308 194 L309 198 L311 201 L312 205 L314 208 L316 212 L318 215 L320 218 L322 221 L325 224 L327 227 L330 229 L332 232 L335 234 L338 237 L341 239 L344 241 L347 243 L351 244 L354 246 L357 247 L357 247 L354 245 L351 243 L348 241 L346 239 L343 237 L340 234 L338 232 L336 229 L334 226 L332 223 L330 220 L328 217 L326 214 L325 211 L323 208 L322 205 L321 202 L320 198 L319 195 L318 192 L317 188 L317 185 L316 181 L316 178 L315 174 L315 171 L315 167 L315 164Z"/></g><g transform="translate(600 0) scale(-1 1)"><path d="M314 136 L315 133 L315 129 L316 125 L317 121 L318 117 L318 114 L319 110 L320 106 L322 103 L323 99 L324 96 L326 92 L327 89 L329 85 L331 82 L333 79 L335 76 L337 72 L340 69 L342 67 L345 64 L348 61 L350 58 L353 56 L356 54 L360 51 L363 49 L366 47 L366 47 L363 49 L359 50 L355 52 L352 54 L349 56 L345 58 L342 61 L339 63 L336 66 L333 69 L330 72 L328 75 L325 78 L323 81 L320 85 L318 88 L316 92 L314 96 L312 99 L311 103 L309 107 L308 111 L306 114 L305 118 L304 122 L303 126 L302 130 L301 134Z M316 145 L319 140 L323 134 L327 129 L330 123 L334 118 L338 113 L342 107 L346 102 L351 97 L355 92 L359 87 L364 83 L369 78 L373 73 L378 69 L383 65 L388 60 L394 56 L399 52 L405 49 L410 45 L416 42 L422 38 L428 35 L434 32 L440 30 L446 27 L452 25 L452 25 L446 26 L439 28 L433 30 L426 32 L420 35 L413 37 L407 40 L401 43 L395 46 L389 50 L383 53 L378 57 L372 61 L366 65 L361 69 L356 74 L350 78 L345 83 L340 88 L335 92 L330 97 L326 102 L321 107 L317 113 L312 118 L308 123 L304 129 L299 134Z M364 78 L369 78 L374 78 L379 78 L384 78 L388 77 L393 76 L398 75 L402 74 L407 72 L411 70 L416 68 L420 66 L424 63 L427 60 L427 60 L423 62 L419 64 L415 66 L410 68 L406 69 L402 70 L397 70 L393 71 L388 71 L383 71 L379 71 L374 70 L370 70 L365 69Z M313 153 L319 148 L326 144 L333 140 L340 136 L347 132 L354 128 L362 124 L369 120 L376 116 L383 112 L390 109 L398 105 L405 102 L413 98 L420 95 L428 92 L435 89 L443 86 L450 83 L458 81 L466 78 L474 76 L482 74 L490 72 L498 70 L506 68 L514 66 L522 64 L522 64 L513 65 L505 66 L497 67 L489 68 L481 70 L473 71 L464 73 L456 75 L448 77 L440 79 L432 81 L424 83 L417 86 L409 88 L401 91 L393 94 L385 97 L378 100 L370 103 L362 107 L355 110 L347 113 L340 117 L332 120 L325 124 L317 128 L310 132 L303 135Z M401 100 L406 103 L412 105 L417 106 L423 108 L429 109 L435 110 L440 111 L446 112 L452 112 L458 111 L464 111 L469 110 L475 108 L480 107 L480 107 L475 108 L469 108 L464 109 L458 109 L452 108 L447 107 L441 106 L436 105 L431 104 L425 102 L420 100 L415 97 L410 95 L405 92Z M460 79 L462 75 L465 71 L468 67 L471 63 L474 60 L478 56 L482 53 L485 50 L490 47 L494 45 L494 45 L489 46 L485 49 L480 51 L476 54 L472 57 L468 61 L465 64 L461 68 L458 72 L455 76Z M309 157 L317 156 L326 154 L334 153 L343 151 L351 150 L360 149 L368 147 L377 146 L385 145 L394 144 L402 142 L411 141 L419 140 L428 139 L436 138 L445 138 L453 137 L462 136 L470 135 L479 134 L488 134 L496 133 L505 133 L513 132 L522 132 L530 132 L539 131 L548 131 L548 131 L539 130 L530 130 L522 129 L513 129 L505 129 L496 129 L487 129 L479 129 L470 129 L461 129 L453 129 L444 129 L436 129 L427 130 L418 130 L410 131 L401 131 L392 132 L384 132 L375 133 L366 133 L358 134 L349 135 L341 136 L332 137 L323 137 L315 138 L306 139Z M305 161 L313 162 L321 164 L329 166 L337 167 L345 169 L354 170 L362 172 L370 173 L378 175 L386 176 L394 177 L402 178 L410 179 L418 180 L426 181 L435 182 L443 183 L451 184 L459 185 L467 185 L475 186 L484 186 L492 186 L500 187 L508 187 L516 187 L524 187 L533 187 L533 187 L524 186 L516 185 L508 185 L500 184 L492 183 L484 182 L476 181 L468 179 L460 178 L452 177 L444 175 L436 174 L428 172 L420 171 L412 169 L404 168 L396 166 L388 164 L380 162 L372 160 L365 158 L357 156 L349 154 L341 152 L333 150 L325 148 L318 146 L310 143Z M465 184 L469 188 L473 191 L477 194 L481 197 L485 200 L490 202 L494 204 L499 206 L504 208 L509 209 L509 209 L504 207 L500 205 L495 202 L491 200 L487 197 L483 194 L480 191 L476 187 L473 184 L470 180Z M302 164 L308 168 L314 172 L320 176 L326 179 L332 183 L338 187 L344 190 L351 194 L357 197 L364 200 L370 203 L377 206 L383 209 L390 212 L396 215 L403 217 L410 220 L417 222 L424 224 L430 226 L437 228 L444 229 L451 231 L458 232 L465 233 L472 234 L479 235 L486 235 L486 235 L480 234 L473 232 L466 230 L459 228 L452 226 L446 224 L439 222 L432 220 L426 217 L420 214 L413 212 L407 209 L401 206 L394 202 L388 199 L382 196 L376 192 L370 189 L364 185 L358 181 L353 177 L347 173 L341 169 L336 165 L330 161 L324 157 L319 152 L313 148Z M387 208 L392 206 L396 205 L401 203 L405 201 L410 200 L414 199 L419 198 L424 198 L429 197 L434 197 L438 197 L443 198 L448 199 L453 200 L453 200 L448 198 L443 197 L439 195 L434 194 L429 194 L424 193 L419 193 L414 194 L409 194 L403 195 L399 196 L394 197 L389 198 L384 200Z M300 165 L303 169 L306 174 L309 179 L312 183 L316 188 L319 192 L323 196 L326 200 L330 205 L334 209 L338 213 L342 216 L346 220 L351 224 L355 227 L359 230 L364 234 L369 237 L373 239 L378 242 L383 244 L388 247 L393 249 L399 251 L404 252 L409 254 L414 255 L420 256 L420 256 L415 254 L410 252 L405 250 L400 248 L395 245 L390 243 L386 240 L381 237 L377 234 L373 231 L369 227 L365 224 L361 220 L357 217 L353 213 L350 209 L346 205 L343 201 L340 197 L337 192 L334 188 L331 184 L328 179 L325 175 L323 170 L320 165 L318 161 L315 156Z M350 221 L354 220 L357 220 L361 220 L365 220 L368 220 L372 220 L376 221 L379 221 L383 222 L386 223 L390 224 L393 226 L396 228 L400 230 L400 230 L397 227 L394 225 L391 222 L387 220 L384 219 L380 217 L377 216 L373 215 L369 214 L365 213 L361 213 L357 212 L353 212 L350 212Z M301 165 L301 169 L302 173 L303 176 L304 180 L305 184 L306 187 L307 191 L308 194 L309 198 L311 201 L312 205 L314 208 L316 212 L318 215 L320 218 L322 221 L325 224 L327 227 L330 229 L332 232 L335 234 L338 237 L341 239 L344 241 L347 243 L351 244 L354 246 L357 247 L357 247 L354 245 L351 243 L348 241 L346 239 L343 237 L340 234 L338 232 L336 229 L334 226 L332 223 L330 220 L328 217 L326 214 L325 211 L323 208 L322 205 L321 202 L320 198 L319 195 L318 192 L317 188 L317 185 L316 181 L316 178 L315 174 L315 171 L315 167 L315 164Z"/></g><g stroke="none"><path d="M300 126 L313 150 L300 174 L287 150Z"/><path d="M313 140 L312 137 L311 135 L311 132 L310 130 L310 127 L309 125 L309 122 L308 120 L308 117 L307 115 L307 112 L306 110 L306 107 L305 105 L305 102 L304 100 L304 97 L303 95 L303 92 L302 90 L302 87 L302 85 L301 82 L301 80 L300 77 L300 75 L300 72 L300 70 L300 70 L299 72 L299 75 L299 77 L298 80 L298 82 L298 85 L297 87 L297 90 L296 92 L296 95 L295 97 L295 100 L294 102 L294 105 L293 107 L293 110 L292 112 L292 115 L291 117 L291 120 L290 122 L290 125 L289 127 L289 130 L288 132 L288 135 L287 137 L287 140Z"/><path d="M287 160 L287 162 L288 163 L288 165 L289 167 L289 169 L290 171 L290 173 L291 175 L291 177 L292 179 L292 181 L293 183 L293 185 L294 187 L294 189 L295 191 L295 193 L296 195 L296 197 L297 199 L297 201 L298 203 L298 205 L298 207 L299 209 L299 211 L299 213 L300 215 L300 215 L300 213 L300 211 L300 209 L301 207 L301 205 L302 203 L302 201 L302 199 L303 197 L303 195 L304 193 L304 191 L305 189 L305 187 L306 185 L306 183 L307 181 L307 179 L308 177 L308 175 L309 173 L309 171 L310 169 L310 167 L311 165 L311 163 L312 162 L313 160Z"/></g></symbol>
@@ -34,7 +98,7 @@
   <div class="wrap">
     <a class="start" href="#inicio" aria-label="7TY, volver al inicio" aria-controls="startmenu"><svg><use href="#s-spark"/></svg>7TY<span class="caret" aria-hidden="true">▾</span></a>
     <nav class="nav" aria-label="Secciones">
-      <a href="#bio">Bio</a><a href="#proyectos">Proyectos</a><a href="#beats">Beats</a><a href="#licencias">Licencias</a><a href="#estudio">Estudio</a><a href="#packs">Packs</a><a href="#contacto">Contacto</a><a href="#faq">FAQ</a>
+      <a href="#inicio">Inicio</a><a href="#beats">Beats</a><a href="#proyectos">Proyectos</a><a href="#estudio">Estudio</a><a href="#bio">Bio</a><a href="#contacto">Contacto</a>
     </nav>
     <button class="spk-count" id="spk-count" type="button" hidden aria-label="Destellos encontrados"><svg><use href="#s-spark"/></svg><span id="spk-n">0/7</span></button>
     <a class="drop-chip" id="drop-chip" href="#drop" hidden><svg><use href="#s-spark"/></svg><span id="drop-chip-t">DROP</span></a>
@@ -46,16 +110,16 @@
 <div class="startmenu" id="startmenu" hidden>
   <div class="sm-side" aria-hidden="true"><span>7TY.OS</span></div>
   <nav class="sm-list" aria-label="Menú">
-    <a href="#inicio"><svg><use href="#s-spark"/></svg>Inicio</a>
-    <a href="#bio"><svg><use href="#i-destello"/></svg>Bio</a>
-    <a href="#proyectos"><svg><use href="#i-play"/></svg>Proyectos</a>
-    <a href="#beats"><svg><use href="#i-carrito"/></svg>Beats</a>
-    <a href="#muro"><svg><use href="#i-corazon"/></svg>Hecho con 7TY</a>
-    <a href="#licencias"><svg><use href="#i-descarga"/></svg>Licencias</a>
-    <a href="#estudio"><svg><use href="#i-volumen"/></svg>Estudio</a>
-    <a href="#packs"><svg><use href="#s-star"/></svg>Packs</a>
-    <a href="#contacto"><svg><use href="#i-mensaje"/></svg>Contacto</a>
-    <a href="#faq"><svg><use href="#i-destello"/></svg>FAQ y condiciones</a>
+    <a href="#inicio" data-tabl="inicio"><svg><use href="#s-spark"/></svg>Inicio</a>
+    <a href="#beats" data-tabl="beats"><svg><use href="#i-carrito"/></svg>Beats</a>
+    <a class="sub" href="#licencias"><svg><use href="#i-descarga"/></svg>Licencias</a>
+    <a class="sub" href="#muro"><svg><use href="#i-corazon"/></svg>Hecho con 7TY</a>
+    <a href="#proyectos" data-tabl="proyectos"><svg><use href="#i-play"/></svg>Proyectos</a>
+    <a href="#estudio" data-tabl="estudio"><svg><use href="#i-volumen"/></svg>Estudio</a>
+    <a class="sub" href="#packs"><svg><use href="#s-star"/></svg>Packs</a>
+    <a href="#bio" data-tabl="bio"><svg><use href="#i-destello"/></svg>Bio</a>
+    <a href="#contacto" data-tabl="contacto"><svg><use href="#i-mensaje"/></svg>Contacto</a>
+    <a class="sub" href="#faq"><svg><use href="#i-destello"/></svg>FAQ y condiciones</a>
     <hr>
     <button type="button" data-radio="1"><svg><use href="#i-radio"/></svg><span id="sm-radio">Encender Radio 7TY</span></button>
     <a href="#reservar" id="sm-book" data-book-open="1" hidden><svg><use href="#i-calendario"/></svg>Reservar estudio</a>
@@ -65,7 +129,7 @@
 </div>
 
 <main>
-<section class="hero grain" id="inicio">
+<section class="hero grain" id="inicio" data-tab="inicio">
   <div class="stripes" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
@@ -100,7 +164,7 @@
   </div>
 </section>
 
-<section class="sec" id="bio">
+<section class="sec" id="bio" data-tab="bio">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Presskit</span><h2 class="neon h1">Bio</h2></div>
@@ -137,7 +201,7 @@
   </div>
 </section>
 
-<section class="sec" id="proyectos">
+<section class="sec" id="proyectos" data-tab="proyectos">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Portfolio</span><h2 class="neon h1">Proyectos</h2></div>
@@ -180,11 +244,11 @@
   </div>
 </section>
 
-<section class="sec" id="beats" style="padding-top:0">
+<section class="sec" id="beats" data-tab="beats" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Beat store</span><h2 class="neon h1">Beats</h2></div>
-      <p>Escucha y compra el catálogo completo directamente aquí. La licencia y el pago se completan en BeatStars.</p>
+      <p>Dale al play y escucha las previews aquí mismo. Para comprar, cada beat te lleva directo a su página de BeatStars: MP3, WAV, stems o exclusiva.</p>
     </div>
     <div class="drop" id="drop" hidden aria-live="polite">
       <div class="drop-l">
@@ -197,34 +261,23 @@
       </div>
       <div class="drop-r" id="drop-r"></div>
     </div>
-    <div class="bs-player-panel">
-      <div class="bs-player-head">
-        <span class="label eyebrow">Tienda BeatStars</span>
-        <h3>Todo el catálogo · escucha y compra aquí</h3>
-        <p>Reproduce cualquier beat, añádelo al carrito y completa la compra de la licencia en BeatStars.</p>
-      </div>
-      <div class="bs-player-frame">
-        <iframe src="https://player.beatstars.com/?storeId=153151" title="Catálogo completo y tienda de beats 7TY en BeatStars" width="100%" height="900" loading="lazy" allow="autoplay; payment" referrerpolicy="strict-origin-when-cross-origin" style="max-width:1024px;border:0"></iframe>
-      </div>
-      <p class="bs-player-note">El reproductor carga todo tu catálogo de BeatStars. La licencia, el pago y la descarga se gestionan allí.</p>
-    </div>
     <div class="win active">
-      <div class="win-bar"><span class="win-title"><svg><use href="#i-carrito"/></svg>previews_7ty.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
+      <div class="win-bar"><span class="win-title"><svg><use href="#i-carrito"/></svg>beat_store.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
       <div class="win-menu" aria-hidden="true"><span>Archivo</span><span>Ver</span><span>Reproducir</span><span>Ayuda</span><span class="hdl">prod.7ty</span></div>
       <div class="toolbar">
         <label class="search" for="q"><svg class="i"><use href="#s-spark"/></svg><span class="sr">Buscar beat</span><input id="q" type="search" placeholder="BUSCAR NOMBRE, BPM O TONO" autocomplete="off"></label>
         <div class="chips" id="chips" role="group" aria-label="Filtrar por estilo"></div>
       </div>
-      <div class="cat-note"><svg><use href="#s-spark"/></svg><span>Previews destacadas alojadas en esta web. El catálogo completo está en el reproductor de arriba.</span></div>
+      <div class="cat-note"><svg><use href="#s-spark"/></svg><span id="cat-note-t">Destacados y novedades. Busca o filtra para ver todos los de la web.</span></div>
       <div class="fav-bar" id="fav-bar" hidden></div>
       <div id="rows"></div>
       <div class="win-status"><span id="st-l">CATÁLOGO</span><button class="more" id="st-more" type="button" hidden>Ver todos</button><span id="st-r">PREVIEWS CON TAG</span></div>
     </div>
-    <a class="bs-all" id="bs-all" href="https://www.beatstars.com/prod7ty" target="_blank" rel="noopener" data-track="tienda-beatstars" data-track-t="Abrir la tienda de BeatStars"><div><b>Ver los <em id="bs-count">228</em> beats en BeatStars</b><span>El catálogo completo de 7TY, con compra y descarga al momento.</span></div><span class="btn btn-hot"><svg class="i"><use href="#i-carrito"/></svg>Abrir tienda ↗</span></a>
+    <a class="bs-all compact" id="bs-all" href="https://www.beatstars.com/prod7ty" target="_blank" rel="noopener" data-track="tienda-beatstars" data-track-t="Abrir la tienda de BeatStars"><div><b>¿Buscas más? Hay <em id="bs-count">228</em> en BeatStars</b><span>El catálogo completo de 7TY, con compra y descarga al momento.</span></div><span class="btn btn-chrome btn-sm"><svg class="i"><use href="#i-carrito"/></svg>Abrir tienda ↗</span></a>
   </div>
 </section>
 
-<section class="sec" id="muro" style="padding-top:0">
+<section class="sec" id="muro" data-tab="beats" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Comunidad</span><h2 class="neon h1">Hecho con 7TY</h2></div>
@@ -234,7 +287,7 @@
   </div>
 </section>
 
-<section class="sec" id="licencias" style="padding-top:0">
+<section class="sec" id="licencias" data-tab="beats" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Licencias</span><h2 class="neon h1">Elige cómo te lo llevas</h2></div>
@@ -245,7 +298,7 @@
   </div>
 </section>
 
-<section class="sec" id="estudio" style="padding-top:0">
+<section class="sec" id="estudio" data-tab="estudio" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Estudio</span><h2 class="neon h1">Mezcla, master y grabación</h2></div>
@@ -304,7 +357,7 @@
   </div>
 </section>
 
-<section class="sec paper grain" id="packs">
+<section class="sec paper grain" id="packs" data-tab="estudio">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Suscripciones para artistas</span><h2 class="neon h1">Packs mensuales</h2></div>
@@ -339,7 +392,7 @@
 
 
 
-<section class="sec grain" id="contacto">
+<section class="sec grain" id="contacto" data-tab="contacto">
   <div class="wrap contact-grid">
     <form class="phone grain" id="cform" novalidate aria-label="Escribir a 7TY">
       <div class="phone-top"><i></i><span>7TY.OS</span></div>
@@ -388,7 +441,7 @@
   </div>
 </section>
 
-<section class="sec paper grain" id="faq">
+<section class="sec paper grain" id="faq" data-tab="contacto">
   <div class="wrap">
     <div class="sec-head">
       <div><span class="label eyebrow">Antes de contratar</span><h2 class="neon h1">FAQ y condiciones</h2></div>
@@ -521,6 +574,7 @@
     <button class="ipod-x" id="ip-close" type="button" aria-label="Cerrar reproductor">×</button>
   </div>
 </div>
+
 <script src="assets/js/site.js"></script>
 </body>
 </html>

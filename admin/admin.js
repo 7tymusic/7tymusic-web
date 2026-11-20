@@ -157,7 +157,7 @@
   function addMedia(dir, name, a) { var path = 'media/' + dir + '/' + name + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1e3) + '.' + a.ext; ADD[path] = { b64: a.b64, url: a.url }; return path; }
   function usedPaths() {
     var out = [];
-    S.beats.beats.forEach(function (b) { if (b.src) out.push(b.src); });
+    S.beats.beats.forEach(function (b) { if (b.src) out.push(b.src); if (b.cover) out.push(b.cover); });
     S.projects.projects.forEach(function (p) { if (p.audio) out.push(p.audio); if (p.cover) out.push(p.cover); });
     S.studio.photos.forEach(function (x) { if (x.src) out.push(x.src); });
     S.studio.ab.forEach(function (x) { if (x.before) out.push(x.before); if (x.after) out.push(x.after); });
@@ -191,14 +191,19 @@
 
   /* ── beats ── */
   var editBeat = null;
+  function beatCover(b) {
+    if (b.cover) return '<img src="' + esc(mediaUrl(b.cover)) + '" alt="">';
+    var k = String(b.code || b.id || b.t), h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 997;
+    return '<span class="cv-gen g' + (h % 6) + '" aria-hidden="true">' + esc(String(b.t || '7').trim().charAt(0) || '7') + '</span>';
+  }
   function sortedBeats() { return S.beats.beats.slice().sort(function (a, b) { return (b.order || 0) - (a.order || 0); }); }
   function renderBeats() {
     var all = S.beats.beats, vis = all.filter(function (b) { return !b.hidden; }).length;
     $('#pn-count').textContent = '(' + vis + ' visibles / ' + all.length + ')';
     $('#pn-items').innerHTML = sortedBeats().map(function (b) {
       var meta = [b.bpm ? b.bpm + ' BPM' : '', b.key].concat(b.tags || []).filter(Boolean).join(' · ');
-      return '<div class="pn-item' + (b.hidden ? ' off' : '') + '" data-id="' + esc(b.id) + '"><div style="min-width:0"><b>' + esc((b.code ? b.code + ' · ' : '') + b.t) + (ADD[b.src] ? '<span class="new-tag">nuevo</span>' : '') + '</b><span>' + esc(meta || 'Sin datos') + (b.bs ? ' · BeatStars ✓' : '') + (b.hidden ? ' · oculto' : '') + (dropState(b) === 'up' ? ' · sale ' + whenTxt(b.at) : '') + '</span></div>' +
-        '<div class="pn-acts"><button class="mini play" type="button" data-act="play" aria-label="Escuchar ' + esc(b.t) + '">' + (playing === b.src ? '❚❚' : '▶') + '</button><button class="mini" type="button" data-act="edit">Editar</button><button class="mini' + (b.sold ? ' on' : '') + '" type="button" data-act="sold">Vendido</button><button class="mini' + (b.hidden ? ' on' : '') + '" type="button" data-act="hide">' + (b.hidden ? 'Oculto' : 'Ocultar') + '</button><button class="mini danger" type="button" data-act="del">Borrar</button></div>' +
+      return '<div class="pn-item' + (b.hidden ? ' off' : '') + '" data-id="' + esc(b.id) + '"><div class="pn-head"><span class="pn-cv">' + beatCover(b) + '</span><div style="min-width:0"><b>' + esc((b.code ? b.code + ' · ' : '') + b.t) + (ADD[b.src] ? '<span class="new-tag">nuevo</span>' : '') + (ADD[b.cover] ? '<span class="new-tag">portada nueva</span>' : '') + '</b><span>' + esc(meta || 'Sin datos') + (b.feat ? ' · ★ destacado' : '') + (b.bs ? ' · BeatStars ✓' : '') + (b.hidden ? ' · oculto' : '') + (dropState(b) === 'up' ? ' · sale ' + whenTxt(b.at) : '') + '</span></div></div>' +
+        '<div class="pn-acts"><button class="mini play" type="button" data-act="play" aria-label="Escuchar ' + esc(b.t) + '">' + (playing === b.src ? '❚❚' : '▶') + '</button><button class="mini feat' + (b.feat ? ' on' : '') + '" type="button" data-act="feat" aria-pressed="' + !!b.feat + '">' + (b.feat ? '★ Destacado' : '☆ Destacar') + '</button>' + (b.cover ? '<button class="mini" type="button" data-act="rmcover">Quitar portada</button>' : '') + '<button class="mini" type="button" data-act="edit">Editar</button><button class="mini' + (b.sold ? ' on' : '') + '" type="button" data-act="sold">Vendido</button><button class="mini' + (b.hidden ? ' on' : '') + '" type="button" data-act="hide">' + (b.hidden ? 'Oculto' : 'Ocultar') + '</button><button class="mini danger" type="button" data-act="del">Borrar</button></div>' +
         '<div class="pn-bs"><input type="url" inputmode="url" maxlength="300" placeholder="Enlace en BeatStars" aria-label="Enlace de ' + esc(b.t) + ' en BeatStars" value="' + esc(b.bs || '') + '"' + (b.bs ? ' class="has"' : '') + '><button class="mini" type="button" data-act="bs">Guardar enlace</button></div></div>';
     }).join('') || '<div class="empty">Aún no hay beats.</div>';
   }
@@ -209,6 +214,8 @@
     if (act === 'play') return playPath(b.src, btn);
     if (act === 'edit') return startEdit(b);
     if (act === 'sold') b.sold = !b.sold;
+    if (act === 'feat') { b.feat = !b.feat; msg('#f-msg', (b.feat ? 'DESTACADO' : 'YA NO ESTÁ DESTACADO') + ' ✦ FALTA PUBLICAR'); }
+    if (act === 'rmcover') return confirmBtn(btn, function () { var old = b.cover; b.cover = ''; dropMedia(old); msg('#f-msg', 'PORTADA QUITADA ✦ FALTA PUBLICAR'); renderAll(); });
     if (act === 'hide') b.hidden = !b.hidden;
     if (act === 'bs') { var u = cleanUrl(btn.previousElementSibling.value); if (u === null) return msg('#f-msg', 'ESE ENLACE NO ES VÁLIDO', 1); b.bs = u; msg('#f-msg', u ? 'ENLACE LISTO ✦ FALTA PUBLICAR' : 'ENLACE QUITADO'); }
     if (act === 'del') return confirmBtn(btn, function () { S.beats.beats = S.beats.beats.filter(function (x) { return x.id !== id; }); dropMedia(b.src); if (editBeat === id) endEdit(); msg('#f-msg', 'BEAT QUITADO ✦ FALTA PUBLICAR'); renderAll(); });
@@ -218,10 +225,11 @@
     editBeat = b.id;
     $('#f-title').value = b.t; $('#f-code').value = b.code || ''; $('#f-bpm').value = b.bpm || ''; $('#f-key').value = b.key || '';
     $('#f-tags').value = (b.tags || []).join(', '); $('#f-bs').value = b.bs || ''; $('#f-file').value = ''; $('#f-at').value = b.at ? toLocalInput(new Date(b.at)) : '';
+    $('#f-feat').checked = !!b.feat; $('#f-cv').value = ''; $('#f-cv-l').textContent = b.cover ? 'Cambiar portada (opcional)' : 'Portada (opcional · JPG, PNG o WEBP; si no, se genera una)';
     $('#f-head').textContent = 'Editar beat'; $('#f-editbar').hidden = false; $('#f-editing').textContent = 'EDITANDO: ' + ((b.code ? b.code + ' · ' : '') + b.t).toUpperCase();
     $('#f-file-l').textContent = 'Cambiar preview (opcional)'; $('#f-go').lastChild.textContent = 'Aplicar cambios'; msg('#f-msg', ''); $('#f-title').focus();
   }
-  function endEdit() { editBeat = null; $('#pn-form').reset(); $('#f-head').textContent = 'Subir beat'; $('#f-editbar').hidden = true; $('#f-file-l').textContent = 'Preview de audio * (MP3 o M4A)'; $('#f-go').lastChild.textContent = 'Añadir al catálogo'; }
+  function endEdit() { editBeat = null; $('#pn-form').reset(); $('#f-cv-l').textContent = 'Portada (opcional · JPG, PNG o WEBP; si no, se genera una)'; $('#f-head').textContent = 'Subir beat'; $('#f-editbar').hidden = true; $('#f-file-l').textContent = 'Preview de audio * (MP3 o M4A)'; $('#f-go').lastChild.textContent = 'Añadir al catálogo'; }
   $('#f-cancel').onclick = function () { endEdit(); msg('#f-msg', ''); };
   $('#pn-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -232,17 +240,19 @@
     if (bs === null) { msg('#f-msg', 'EL ENLACE DE BEATSTARS NO ES VÁLIDO', 1); return $('#f-bs').focus(); }
     var atIso = fromLocalInput($('#f-at').value);
     if (atIso === null) { msg('#f-msg', 'LA FECHA DE SALIDA NO ES VÁLIDA', 1); return $('#f-at').focus(); }
-    var fields = { at: atIso, code: $('#f-code').value.trim().replace(/[^0-9a-z]/gi, '').slice(0, 6), t: title.slice(0, 60), tags: $('#f-tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 4), bpm: bpm || null, key: $('#f-key').value.trim().replace('♯', '#').slice(0, 8), bs: bs };
+    var fields = { at: atIso, code: $('#f-code').value.trim().replace(/[^0-9a-z]/gi, '').slice(0, 6), t: title.slice(0, 60), tags: $('#f-tags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean).slice(0, 4), bpm: bpm || null, key: $('#f-key').value.trim().replace('♯', '#').slice(0, 8), bs: bs, feat: $('#f-feat').checked };
+    var cvFile = $('#f-cv').files[0], cv = null;
     msg('#f-msg', file ? 'PREPARANDO AUDIO…' : 'APLICANDO…');
-    (file ? readAudio(file) : Promise.resolve(null)).then(function (a) {
+    (cvFile ? readImage(cvFile, 600, true) : Promise.resolve(null)).then(function (c) { cv = c; return file ? readAudio(file) : null; }).then(function (a) {
       if (editBeat) {
         var b = S.beats.beats.find(function (x) { return x.id === editBeat; }); if (!b) return;
         Object.assign(b, fields);
         if (a) { var old = b.src; b.src = addMedia('beats', (b.code ? b.code + '-' : '') + slug(title, 'beat'), a); dropMedia(old); }
+        if (cv) { var oldc = b.cover; b.cover = addMedia('covers', 'beat-' + (b.code ? b.code + '-' : '') + slug(title, 'beat'), cv); dropMedia(oldc); }
         endEdit(); msg('#f-msg', 'CAMBIOS APLICADOS ✦ FALTA PUBLICAR');
       } else {
         var path = addMedia('beats', (fields.code ? fields.code + '-' : '') + slug(title, 'beat'), a);
-        S.beats.beats.push(Object.assign({ id: 'b' + Date.now().toString(36) + '-' + slug(title, 'beat') }, fields, { src: path, sold: false, hidden: false, order: Date.now() }));
+        S.beats.beats.push(Object.assign({ id: 'b' + Date.now().toString(36) + '-' + slug(title, 'beat') }, fields, { src: path, cover: cv ? addMedia('covers', 'beat-' + (fields.code ? fields.code + '-' : '') + slug(title, 'beat'), cv) : '', sold: false, hidden: false, order: Date.now() }));
         $('#pn-form').reset(); msg('#f-msg', atIso && Date.parse(atIso) > Date.now() ? 'AÑADIDO ✦ SALDRÁ ' + whenTxt(atIso).toUpperCase() + ' · FALTA PUBLICAR' : 'AÑADIDO ✦ FALTA PUBLICAR');
       }
       renderAll();

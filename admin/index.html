@@ -126,10 +126,12 @@
           <p class="det" id="f-det" hidden></p>
           <label class="fld" for="f-at">Salida programada (opcional: no se ve hasta esa hora)<input id="f-at" type="datetime-local"></label>
           <label class="fld" for="f-bs">Enlace del beat en BeatStars<input id="f-bs" type="url" inputmode="url" maxlength="300" placeholder="https://www.beatstars.com/beat/…"></label>
+          <label class="fld" for="f-cv"><span id="f-cv-l">Portada (opcional · JPG, PNG o WEBP; si no, se genera una)</span><input id="f-cv" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <div class="pn-checks"><label><input type="checkbox" id="f-feat">★ Destacar: sale siempre de los primeros</label></div>
           <label class="fld" for="f-file"><span id="f-file-l">Preview de audio * (MP3 o M4A)</span><input id="f-file" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a"></label>
           <button class="btn btn-hot" type="submit" id="f-go"><svg class="i"><use href="#i-descarga"/></svg>Añadir al catálogo</button>
           <div class="pn-msg" id="f-msg" role="status" aria-live="polite"></div>
-          <p class="pn-help">Sube una preview corta con tag de voz (máx. 25 MB). En la web salen 10 beats al azar en cada visita.</p>
+          <p class="pn-help">Sube una preview corta con tag de voz (máx. 25 MB). La web enseña los destacados (★) y después los últimos que subes, 12 en total; con el buscador se ven todos.</p>
         </form>
         <div class="pn-list">
           <h3>Catálogo <span id="pn-count" class="lcdtxt" style="color:var(--hot-text)"></span></h3>
