@@ -883,6 +883,62 @@ html.tabs main > .sec.tab-first { padding-top: clamp(40px, 6vw, 72px) !important
 .bs-all.compact b { font-size: clamp(22px, 3vw, 30px); }
 @media (max-width: 600px) { .row { grid-template-columns: 56px minmax(0, 1fr) auto; } .cv-btn { width: 56px; height: 56px; } }
 
+/* ── escritorio: la web a pantalla completa, como un sistema operativo de verdad ── */
+.nav a svg { display: none; }
+@media (min-width: 1000px) {
+  .wrap { max-width: 1480px; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+  html { scroll-padding-top: 76px; }
+  /* barra de tareas de lado a lado: inicio a la izquierda, ventanas en medio, bandeja y reloj a la derecha */
+  .taskbar .wrap { max-width: none; height: 58px; gap: 14px; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  .start { height: 42px; padding: 0 18px 0 12px; font-size: 27px; box-shadow: 2px 2px 0 var(--void); }
+  .start svg { width: 20px; height: 20px; }
+  .nav { gap: 6px; padding-left: 6px; border-left: 2px groove var(--chrome-hi); }
+  .nav a { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 42px; min-width: 140px; padding: 0 18px; font-size: 13px; border: 1px solid var(--chrome-lo); box-shadow: var(--bevel);
+    background: linear-gradient(to bottom, var(--chrome-hi), var(--chrome) 50%, var(--chrome-mid) 51%, var(--chrome-hi)); }
+  .nav a svg { display: block; width: 15px; height: 15px; fill: var(--berry); flex: none; }
+  .nav a:hover { background: linear-gradient(to bottom, var(--paper), var(--chrome-hi) 50%, var(--chrome) 51%, var(--paper)); }
+  .nav a.on, .nav a[aria-current="page"] { background: repeating-linear-gradient(45deg, rgba(255,255,255,.55) 0 2px, transparent 2px 4px), var(--chrome); box-shadow: inset 2px 2px 0 var(--chrome-lo), inset -1px -1px 0 var(--paper); color: var(--berry); }
+  .nav a.on svg, .nav a[aria-current="page"] svg { fill: var(--hot); }
+  .clock { font-size: 27px; padding: 7px 14px; }
+  .sec { padding-block: clamp(56px, 5.5vw, 96px); }
+  .sec-head { margin-bottom: 48px; }
+  .sec-head p { font-size: 19px; line-height: 30px; }
+  /* portada más grande */
+  .hero-grid { gap: 48px; padding-block: 48px 64px; min-height: calc(100vh - 58px - 56px); }
+  .hero-copy .lead { font-size: 20px; line-height: 31px; }
+  .hero-art { min-height: 640px; }
+  .hero-art img.cut { width: min(100%, 540px); }
+  /* beats: el catálogo en dos columnas */
+  /* muro vacío: la invitación ocupa todo el ancho, con el formulario al lado */
+  .wcard.cta:only-child { grid-column: 1 / -1; }
+  .wcard.cta:only-child .in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); column-gap: 32px; align-items: center; padding: 26px 28px; }
+  .wcard.cta:only-child h3 { grid-column: 1; font-size: 36px; }
+  .wcard.cta:only-child p { grid-column: 1; font-size: 16px; line-height: 24px; }
+  .wcard.cta:only-child .wform { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .wcard.cta:only-child .wform .btn, .wcard.cta:only-child .wform .bo-msg { grid-column: 1 / -1; }
+  .wcard.cta:only-child .wform .btn { justify-self: start; }
+  /* bio y contacto: menos hueco */
+  .bio-text { font-size: 19px; line-height: 30px; }
+  .phone { width: 340px; }
+}
+/* escritorio 2 */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .nav a { min-width: 0; padding: 0 12px; gap: 7px; font-size: 12px; }
+  .wrap { padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+}
+@media (min-width: 1280px) {
+  #rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #rows > .row:nth-child(odd) { border-right: 1px solid var(--line); }
+  #rows > .empty { grid-column: 1 / -1; }
+}
+@media (min-width: 1700px) {
+  .wrap { max-width: 1600px; }
+  .neon.h1 { font-size: 112px; }
+  .neon.mega { font-size: 320px; }
+  .hero-art img.cut { width: min(100%, 600px); }
+  .hero-art { min-height: 720px; }
+}
+
 /* ── arranque de 7TY.OS: pantalla de carga, una vez por visita ── */
 html.booting, html.booting body { overflow: hidden; }
 .boot { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; overflow: hidden; color: var(--ink); cursor: progress;
