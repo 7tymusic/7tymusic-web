@@ -208,7 +208,7 @@
   var STATIC_HITS = [
     { id: 'gema-rosa', t: 'Gema Rosa', a: 'Orslok', n: '10M+', roles: ['Producción'], order: 1, cover: 'media/projects/gema-rosa.jpg' },
     { id: 'madrid', t: 'Madrid', a: 'Faxu', n: '1,5M+', roles: ['Producción'], order: 2, cover: 'media/projects/madrid.jpg' },
-    { id: 'fenix', t: 'Fénix', a: 'Tarchi', n: '700K+', roles: ['Producción'], order: 3, cover: 'media/projects/fenix.jpg' },
+    { id: 'fenix', t: 'Fénix', a: 'Tarchi', n: '700K+', roles: ['Coproducción con 60kcvndy'], order: 3, cover: 'media/projects/fenix.jpg' },
     { id: 'corazon-partio', t: 'Corazón Partío', a: 'Tarchi', n: '', roles: ['Producción'], order: 4, cover: 'media/projects/corazon-partio.jpg' },
     { id: 'baila', t: 'Baila', a: 'Sticky M.A.', n: '', roles: ['Producción'], order: 5, cover: 'media/projects/baila.jpg' },
     { id: 'kamasda', t: 'Kamasda', a: 'UGLY', n: '', roles: ['Producción'], order: 6, cover: 'media/projects/kamasda.jpg' }
