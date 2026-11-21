@@ -13,7 +13,7 @@
         "Producción"
       ],
       "year": "",
-      "cover": ""
+      "cover": "media/projects/gema-rosa.jpg"
     },
     {
       "id": "madrid",
@@ -28,7 +28,7 @@
         "Producción"
       ],
       "year": "",
-      "cover": ""
+      "cover": "media/projects/madrid.jpg"
     },
     {
       "id": "fenix",
@@ -43,7 +43,52 @@
         "Producción"
       ],
       "year": "",
-      "cover": ""
+      "cover": "media/projects/fenix.jpg"
+    },
+    {
+      "id": "corazon-partio",
+      "t": "Corazón Partío",
+      "a": "Tarchi",
+      "n": "",
+      "sp": "",
+      "audio": "",
+      "hidden": false,
+      "order": 4,
+      "roles": [
+        "Producción"
+      ],
+      "year": "",
+      "cover": "media/projects/corazon-partio.jpg"
+    },
+    {
+      "id": "baila",
+      "t": "Baila",
+      "a": "Sticky M.A.",
+      "n": "",
+      "sp": "",
+      "audio": "",
+      "hidden": false,
+      "order": 5,
+      "roles": [
+        "Producción"
+      ],
+      "year": "",
+      "cover": "media/projects/baila.jpg"
+    },
+    {
+      "id": "kamasda",
+      "t": "Kamasda",
+      "a": "UGLY",
+      "n": "",
+      "sp": "",
+      "audio": "",
+      "hidden": false,
+      "order": 6,
+      "roles": [
+        "Producción"
+      ],
+      "year": "",
+      "cover": "media/projects/kamasda.jpg"
     }
   ]
 }
