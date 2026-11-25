@@ -313,6 +313,16 @@
     var known = BEATS.every(function (b) { return shuffled.indexOf(b.id) >= 0; }); if (!known || BEATS.map(function (b) { return b.id; }).sort().join() !== prev.split(',').sort().join()) shuffleSample();
     renderChips(); renderBeats(); if (panelOpen) renderPanelList();
     renderDrop(); if (typeof renderWall === 'function' && WALL) { renderWall(); applyNight(); } checkHash();
+    autoCue();
+  }
+  /* el reproductor de abajo aparece al entrar, con un beat preparado (sin sonar hasta darle al play) */
+  var autoCued = false;
+  function autoCue() {
+    if (autoCued || curItem() || !BEATS.length) return; autoCued = true;
+    var q = beatQueue(BEATS.slice().sort(function (a, b) { return rank(a.id) - rank(b.id); }));
+    Q = { list: q, i: 0, kind: 'beat', cued: true }; showPlayer();
+    if (q[0].url) audio.src = q[0].url;
+    refreshAll(); syncIpod('LISTO · DALE AL PLAY');
   }
   function renderChips() {
     var count = {};
