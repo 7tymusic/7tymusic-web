@@ -137,7 +137,7 @@
   $('#ip-hub').onclick = togglePlay; $('#ip-pp').onclick = togglePlay;
   $('#ip-prev').onclick = function () { if (audio.currentTime > 3) audio.currentTime = 0; else step(-1); };
   $('#ip-next').onclick = function () { step(1); };
-  $('#ip-menu').onclick = function () { var it = curItem(); var t = document.getElementById(it && it.kind === 'project' ? 'proyectos' : 'beats'); if (t) t.scrollIntoView({ behavior: 'smooth' }); };
+  $('#ip-menu').onclick = function () { var it = curItem(); location.hash = it && it.kind === 'project' ? '#proyectos' : '#beats'; };
   $('#ip-close').onclick = function () { audio.pause(); ipod.hidden = true; document.body.classList.remove('has-player'); };
   $('#ip-share').onclick = function () { var it = curItem(); if (it && it.kind === 'beat') shareBeat(it.id); };
   $('#ip-act').onclick = function (e) { var it = curItem(); if (it && it.kind === 'beat' && !it.bs) { e.preventDefault(); openLic(it.id); } };
@@ -350,6 +350,16 @@
     shuffleSample();
     renderChips(); renderBeats(); if (panelOpen) renderPanelList();
     renderDrop(); if (typeof renderWall === 'function' && WALL) { renderWall(); applyNight(); } checkHash();
+    autoCue();
+  }
+  /* el reproductor de abajo aparece al entrar, con un beat preparado (sin sonar hasta darle al play) */
+  var autoCued = false;
+  function autoCue() {
+    if (autoCued || curItem() || !BEATS.length) return; autoCued = true;
+    var q = beatQueue(BEATS.slice().sort(function (a, b) { return rank(a.id) - rank(b.id); }));
+    Q = { list: q, i: 0, kind: 'beat', cued: true }; showPlayer();
+    if (q[0].url) audio.src = q[0].url;
+    refreshAll(); syncIpod('LISTO · DALE AL PLAY');
   }
   function renderChips() {
     var count = {};
@@ -1232,10 +1242,10 @@
     galList = ph;
     var ab = (STUDIO.ab || []).filter(function (x) { return x && x.t && x.before && x.after; });
     renderAB(ab);
-    $('#gal-win').hidden = !ph.length; $('#rev-wrap').hidden = !rv.length; $('#studio-extra').hidden = !ph.length && !rv.length && !ab.length;
+    $('#gal-win').hidden = !ph.length; $('#rev-empty').hidden = !!rv.length; $('#studio-extra').hidden = !ph.length && !ab.length;
     $('#gal-count').textContent = ph.length + (ph.length === 1 ? ' foto' : ' fotos');
     $('#gal').innerHTML = ph.map(function (x, i) { return '<button type="button" data-ph="' + i + '" aria-label="Ampliar foto ' + (i + 1) + (x.alt ? ': ' + esc(x.alt) : '') + '"><img src="' + esc(blobUrl(x.src)) + '" alt="' + esc(x.alt || 'Estudio de 7TY') + '" loading="lazy"></button>'; }).join('');
-    $('#revs').innerHTML = rv.map(function (x) { return '<figure class="rev"><blockquote>' + esc(x.text) + '</blockquote><figcaption><b>' + esc(x.who) + '</b>' + (x.what ? '<span>' + esc(x.what) + '</span>' : '') + '</figcaption></figure>'; }).join('');
+    $('#revs').innerHTML = rv.map(function (x) { return '<figure class="rev">' + (x.stars ? '<div class="rev-stars" role="img" aria-label="' + x.stars + ' de 5 estrellas">' + '★★★★★'.slice(0, x.stars) + '<i>' + '★★★★★'.slice(x.stars) + '</i></div>' : '') + '<blockquote>' + esc(x.text) + '</blockquote><figcaption><b>' + esc(x.who) + '</b>' + (x.what ? '<span>' + esc(x.what) + '</span>' : '') + '</figcaption></figure>'; }).join('');
     
   }
   function lbShow(i) {
@@ -1374,7 +1384,7 @@
     if (studio) {
       STUDIO = {
         photos: (Array.isArray(studio.photos) ? studio.photos : []).filter(function (x) { return x && okMedia(x.src, IMG); }).map(function (x) { return { src: x.src, alt: str(x.alt, '', 90) }; }),
-        reviews: (Array.isArray(studio.reviews) ? studio.reviews : []).filter(function (x) { return x && x.text && x.who; }).map(function (x) { return { text: str(x.text, '', 320), who: str(x.who, '', 40), what: str(x.what, '', 50) }; }),
+        reviews: (Array.isArray(studio.reviews) ? studio.reviews : []).filter(function (x) { return x && x.text && x.who; }).map(function (x) { var st = Math.round(+x.stars); return { text: str(x.text, '', 320), who: str(x.who, '', 40), what: str(x.what, '', 50), stars: st >= 1 && st <= 5 ? st : 0 }; }),
         ab: (Array.isArray(studio.ab) ? studio.ab : []).filter(function (x) { return x && x.t && okPath(x.before) && okPath(x.after); }).map(function (x) { return { t: str(x.t, '', 50), a: str(x.a, '', 40), before: x.before, after: x.after }; })
       };
       renderStudio();

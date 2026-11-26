@@ -382,7 +382,7 @@
     }).join('') : '<div class="empty" style="grid-column:1/-1;padding:16px">Aún no hay fotos.</div>';
     var rv = S.studio.reviews;
     $('#pn-revs').innerHTML = rv.length ? rv.map(function (x, i) {
-      return '<div class="pn-item" data-i="' + i + '"><div style="min-width:0"><b>' + esc(x.who) + '</b><span>' + esc(String(x.text).slice(0, 90)) + (String(x.text).length > 90 ? '…' : '') + (x.what ? ' · ' + esc(x.what) : '') + '</span></div><div class="pn-acts"><button class="mini" type="button" data-rv="up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="mini" type="button" data-rv="down"' + (i === rv.length - 1 ? ' disabled' : '') + '>▼</button><button class="mini" type="button" data-rv="edit">Editar</button><button class="mini danger" type="button" data-rv="del">Borrar</button></div></div>';
+      return '<div class="pn-item" data-i="' + i + '"><div style="min-width:0"><b>' + esc(x.who) + '</b><span>' + esc(String(x.text).slice(0, 90)) + (String(x.text).length > 90 ? '…' : '') + (x.what ? ' · ' + esc(x.what) : '') + (x.stars ? ' · ' + '★★★★★'.slice(0, x.stars) : '') + '</span></div><div class="pn-acts"><button class="mini" type="button" data-rv="up"' + (i === 0 ? ' disabled' : '') + '>▲</button><button class="mini" type="button" data-rv="down"' + (i === rv.length - 1 ? ' disabled' : '') + '>▼</button><button class="mini" type="button" data-rv="edit">Editar</button><button class="mini danger" type="button" data-rv="del">Borrar</button></div></div>';
     }).join('') : '<div class="empty" style="padding:16px">Aún no hay reseñas.</div>';
   }
   $('#ph-go').onclick = function () {
@@ -408,14 +408,14 @@
     var t = $('#rv-text').value.trim(), w = $('#rv-who').value.trim(), q = $('#rv-what').value.trim();
     if (!t) { msg('#rv-msg', 'FALTA LO QUE DICE', 1); return $('#rv-text').focus(); }
     if (!w) { msg('#rv-msg', 'FALTA EL ARTISTA', 1); return $('#rv-who').focus(); }
-    var r = { text: t.slice(0, 320), who: w.slice(0, 40), what: q.slice(0, 50) }, editing = rvEdit;
+    var r = { text: t.slice(0, 320), who: w.slice(0, 40), what: q.slice(0, 50) }, sv = +$('#rv-stars').value, editing = rvEdit; if (sv >= 1 && sv <= 5) r.stars = sv;
     if (editing >= 0 && S.studio.reviews[editing]) S.studio.reviews[editing] = r; else S.studio.reviews.unshift(r);
     rvEnd(); msg('#rv-msg', (editing >= 0 ? 'CAMBIOS APLICADOS' : 'RESEÑA AÑADIDA') + ' ✦ FALTA PUBLICAR'); renderAll();
   });
   $('#pn-revs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rv]'); if (!b) return;
     var list = S.studio.reviews, i = +b.closest('[data-i]').dataset.i, x = list[i], act = b.dataset.rv; if (!x) return;
-    if (act === 'edit') { rvEdit = i; $('#rv-text').value = x.text; $('#rv-who').value = x.who; $('#rv-what').value = x.what || ''; $('#rv-head').textContent = 'Editar reseña'; $('#rv-go').lastChild.textContent = 'Aplicar cambios'; $('#rv-cancel').hidden = false; msg('#rv-msg', ''); return $('#rv-text').focus(); }
+    if (act === 'edit') { rvEdit = i; $('#rv-text').value = x.text; $('#rv-who').value = x.who; $('#rv-what').value = x.what || ''; $('#rv-stars').value = String(x.stars || 0); $('#rv-head').textContent = 'Editar reseña'; $('#rv-go').lastChild.textContent = 'Aplicar cambios'; $('#rv-cancel').hidden = false; msg('#rv-msg', ''); return $('#rv-text').focus(); }
     if (act === 'del') return confirmBtn(b, function () { list.splice(i, 1); if (rvEdit === i) rvEnd(); msg('#rv-msg', 'RESEÑA QUITADA ✦ FALTA PUBLICAR'); renderAll(); });
     var j = act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= list.length) return;
     list.splice(j, 0, list.splice(i, 1)[0]); renderAll();

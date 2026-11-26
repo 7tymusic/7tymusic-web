@@ -118,6 +118,8 @@
     <a href="#estudio" data-tabl="estudio"><svg><use href="#i-volumen"/></svg>Estudio</a>
     <a class="sub" href="#packs"><svg><use href="#s-star"/></svg>Packs</a>
     <a href="#bio" data-tabl="bio"><svg><use href="#i-destello"/></svg>Bio</a>
+    <a class="sub" href="#presupuesto"><svg><use href="#i-calendario"/></svg>Presupuesto</a>
+    <a class="sub" href="#reviews"><svg><use href="#i-corazon"/></svg>Reviews</a>
     <a href="#contacto" data-tabl="contacto"><svg><use href="#i-mensaje"/></svg>Contacto</a>
     <a class="sub" href="#faq"><svg><use href="#i-destello"/></svg>FAQ y condiciones</a>
     <hr>
@@ -162,6 +164,19 @@
   <div class="marquee" role="presentation">
     <div class="marquee-track" aria-hidden="true" id="mq"></div>
   </div>
+  <nav class="desk wrap" aria-label="Apartados de la web">
+    <span class="label eyebrow desk-k">7TY.OS · elige a dónde ir</span>
+    <div class="desk-grid">
+      <a class="desk-i hot" href="#beats"><svg><use href="#i-carrito"/></svg><b>Beats</b><span>Escucha y compra en BeatStars</span></a>
+      <a class="desk-i hot" href="#presupuesto"><svg><use href="#i-calendario"/></svg><b>Presupuesto</b><span>Calcula el precio de tu tema</span></a>
+      <a class="desk-i" href="#estudio"><svg><use href="#i-volumen"/></svg><b>Estudio</b><span>Mezcla, master y grabación</span></a>
+      <a class="desk-i" href="#packs"><svg><use href="#s-star"/></svg><b>Packs</b><span>Sesiones mensuales</span></a>
+      <a class="desk-i" href="#proyectos"><svg><use href="#i-play"/></svg><b>Proyectos</b><span>Temas y créditos</span></a>
+      <a class="desk-i" href="#reviews"><svg><use href="#i-corazon"/></svg><b>Reviews</b><span>Opiniones y valoraciones</span></a>
+      <a class="desk-i" href="#bio"><svg><use href="#i-destello"/></svg><b>Bio</b><span>Quién es 7TY</span></a>
+      <a class="desk-i" href="#contacto"><svg><use href="#i-mensaje"/></svg><b>Contacto</b><span>WhatsApp y booking</span></a>
+    </div>
+  </nav>
 </section>
 
 <section class="sec" id="bio" data-tab="bio">
@@ -261,8 +276,20 @@
       </div>
       <div class="drop-r" id="drop-r"></div>
     </div>
-    <div class="win active">
-      <div class="win-bar"><span class="win-title"><svg><use href="#i-carrito"/></svg>beat_store.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
+    <div class="bs-player-panel">
+      <div class="bs-player-head">
+        <span class="label eyebrow">Tienda BeatStars</span>
+        <h3>Todo el catálogo · escucha y compra aquí</h3>
+        <p>Reproduce cualquier beat, añádelo al carrito y completa la compra de la licencia en BeatStars.</p>
+      </div>
+      <div class="bs-player-frame">
+        <iframe src="https://player.beatstars.com/?storeId=153151" title="Catálogo completo y tienda de beats 7TY en BeatStars" width="100%" height="900" loading="lazy" allow="autoplay; payment" referrerpolicy="strict-origin-when-cross-origin" style="max-width:1024px;border:0"></iframe>
+      </div>
+      <p class="bs-player-note">El reproductor carga todo tu catálogo de BeatStars. La licencia, el pago y la descarga se gestionan allí.</p>
+    </div>
+    <!-- Catálogo MP3 oculto: los beats se compran solo en BeatStars. Los MP3 siguen sonando en el reproductor de abajo (7TY.POD) y en la Radio. -->
+    <div class="win active" id="mp3-cat" hidden>
+      <div class="win-bar"><span class="win-title"><svg><use href="#i-carrito"/></svg>previews_7ty.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
       <div class="win-menu" aria-hidden="true"><span>Archivo</span><span>Ver</span><span>Reproducir</span><span>Ayuda</span><span class="hdl">prod.7ty</span></div>
       <div class="toolbar">
         <label class="search" for="q"><svg class="i"><use href="#s-spark"/></svg><span class="sr">Buscar beat</span><input id="q" type="search" placeholder="BUSCAR NOMBRE, BPM O TONO" autocomplete="off"></label>
@@ -349,10 +376,6 @@
         <div class="win-menu" aria-hidden="true"><span>Archivo</span><span>Ver</span><span class="hdl" id="gal-count">fotos</span></div>
         <div class="gal" id="gal"></div>
       </div>
-      <div id="rev-wrap" hidden>
-        <h3 class="label" style="margin:0 0 30px;color:var(--muted)">Lo que dicen los artistas</h3>
-        <div class="revs" id="revs"></div>
-      </div>
     </div>
   </div>
 </section>
@@ -391,6 +414,66 @@
 </section>
 
 
+
+<section class="sec grain" id="presupuesto" data-tab="estudio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="label eyebrow">Calculadora</span><h2 class="neon h1">Presupuesto</h2></div>
+      <p>Elige qué necesitas y cuántos temas son, y mira el precio al momento. Cuantos más temas, más descuento (hasta un 15%).</p>
+    </div>
+    <div class="win active calc">
+      <div class="win-bar"><span class="win-title"><svg><use href="#i-calendario"/></svg>presupuesto.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
+      <div class="calc-grid">
+        <div class="calc-l">
+          <fieldset class="calc-f"><legend class="label">1 · ¿Qué necesitas?</legend><div class="calc-svc" id="calc-svc" role="radiogroup"></div></fieldset>
+          <div class="calc-f calc-nums">
+            <div class="calc-n"><span class="label" id="calc-songs-l">2 · Número de temas</span>
+              <div class="stepper" role="group" aria-labelledby="calc-songs-l"><button type="button" data-step="songs" data-d="-1" aria-label="Un tema menos">−</button><output id="calc-songs" aria-live="polite">1</output><button type="button" data-step="songs" data-d="1" aria-label="Un tema más">+</button></div></div>
+            <div class="calc-n"><span class="label" id="calc-rev-l">3 · Revisiones extra (7€)</span>
+              <div class="stepper" role="group" aria-labelledby="calc-rev-l"><button type="button" data-step="rev" data-d="-1" aria-label="Una revisión menos">−</button><output id="calc-rev" aria-live="polite">0</output><button type="button" data-step="rev" data-d="1" aria-label="Una revisión más">+</button></div></div>
+            <div class="calc-n"><span class="label" id="calc-hours-l">4 · Horas de grabación (40€/h)</span>
+              <div class="stepper" role="group" aria-labelledby="calc-hours-l"><button type="button" data-step="hours" data-d="-1" aria-label="Una hora menos">−</button><output id="calc-hours" aria-live="polite">0</output><button type="button" data-step="hours" data-d="1" aria-label="Una hora más">+</button></div></div>
+          </div>
+          <div class="calc-tiers" aria-label="Descuentos por número de temas"><span>2 temas <b>−5%</b></span><span>3–4 temas <b>−10%</b></span><span>5 o más <b>−15%</b></span></div>
+        </div>
+        <div class="calc-r scan">
+          <span class="label">Tu presupuesto</span>
+          <ul class="calc-lines" id="calc-lines"></ul>
+          <div class="calc-total"><span>Total</span><b id="calc-total">0€</b></div>
+          <p class="calc-note">Precio orientativo con IVA incluido. Lo confirmamos contigo antes de empezar.</p>
+          <a class="btn btn-hot" id="calc-wa" href="https://wa.me/34673721316" target="_blank" rel="noopener" data-track="presupuesto-whatsapp" data-track-t="Presupuesto por WhatsApp"><svg class="i"><use href="#i-mensaje"/></svg>Pedir por WhatsApp</a>
+          <a class="btn btn-chrome" id="calc-form" href="#contacto">Llevar al formulario</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="reviews" data-tab="estudio">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="label eyebrow">Opiniones</span><h2 class="neon h1">Reviews</h2></div>
+      <p>Lo que dicen los artistas que han pasado por el estudio. ¿Has trabajado con 7TY? Deja tu valoración.</p>
+    </div>
+    <div id="rev-wrap">
+      <div class="revs" id="revs"></div>
+      <div class="rev-empty" id="rev-empty"><svg><use href="#i-corazon"/></svg><b>Aún no hay reseñas publicadas</b><span>Las primeras valoraciones aparecerán aquí. ¿Has trabajado con 7TY? Sé el primero.</span></div>
+    </div>
+    <form class="win active rate" id="rate" novalidate>
+      <div class="win-bar"><span class="win-title"><svg><use href="#i-corazon"/></svg>valorar_7ty.exe</span><span class="ctl" aria-hidden="true"><svg><use href="#i-minimizar"/></svg></span><span class="ctl" aria-hidden="true"><svg><use href="#i-maximizar"/></svg></span><span class="ctl x" aria-hidden="true"><svg><use href="#i-cerrar"/></svg></span></div>
+      <div class="rate-body">
+        <div class="rate-stars-wrap"><span class="label" id="rate-l">Tu valoración</span>
+          <div class="rate-stars" id="rate-stars" role="radiogroup" aria-labelledby="rate-l"></div></div>
+        <label class="rate-fld">Nombre artístico<input id="rate-who" maxlength="40" required placeholder="Cómo quieres que aparezca"></label>
+        <label class="rate-fld">Qué hiciste con 7TY<select id="rate-what"><option>Mezcla y master</option><option>Master</option><option>Producción completa</option><option>Beat / licencia</option><option>Beat custom</option><option>Grabación</option><option>Pack mensual</option></select></label>
+        <label class="rate-fld wide">Tu opinión<textarea id="rate-text" rows="3" maxlength="320" required placeholder="Cómo fue la experiencia, el resultado, el trato…"></textarea></label>
+        <label class="rate-ok wide"><input type="checkbox" id="rate-ok"> Acepto que mi opinión y mi nombre artístico se publiquen en esta web.</label>
+        <div class="rate-acts wide"><a class="btn btn-hot" id="rate-wa" href="https://wa.me/34673721316" target="_blank" rel="noopener"><svg class="i"><use href="#i-mensaje"/></svg>Enviar valoración</a><span class="rate-msg" id="rate-msg" role="status" aria-live="polite"></span></div>
+        <p class="rate-note wide">Tu valoración llega por WhatsApp a 7TY. Se revisa antes de publicarla y solo se publica si marcas la casilla.</p>
+      </div>
+    </form>
+  </div>
+</section>
 
 <section class="sec grain" id="contacto" data-tab="contacto">
   <div class="wrap contact-grid">
@@ -576,5 +659,6 @@
 </div>
 
 <script src="assets/js/site.js"></script>
+<script src="assets/js/views.js"></script>
 </body>
 </html>
