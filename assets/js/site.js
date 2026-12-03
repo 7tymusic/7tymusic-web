@@ -898,6 +898,39 @@
     fr.hidden = false; $('#book-go').hidden = true; track('reserva-abrir', 'Abrir la agenda de reservas'); return true;
   }
   $('#book-go').onclick = openBookingFrame;
+
+  /* agenda en directo: content/agenda.json lo genera cada hora .github/workflows/agenda.yml
+     a partir del calendario de Apple. Solo trae huecos libres, nunca detalles de los eventos. */
+  var AGENDA = null;
+  function renderAgenda() {
+    var a = AGENDA, box = $('#agenda'), up = a && Date.parse(a.updated), now = Date.now();
+    var ok = a && Array.isArray(a.days) && isFinite(up) && now - up < 3 * 864e5;
+    box.hidden = !ok; if (!ok) return;
+    var tz = 'Europe/Madrid', step = 18e5, min = 36e5;
+    var fD = function (ms, o) { o.timeZone = tz; return new Date(ms).toLocaleDateString('es-ES', o); };
+    var fT = function (ms) { return new Date(ms).toLocaleTimeString('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit' }); };
+    var todayKey = new Date(now).toLocaleDateString('sv-SE', { timeZone: tz });
+    var html = a.days.slice(0, 30).map(function (d) {
+      if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || d.date < todayKey) return '';
+      var mid = Date.parse(d.date + 'T12:00:00Z');
+      var slots = (Array.isArray(d.free) ? d.free : []).map(function (f) {
+        var s = Date.parse(f && f[0]), e = Date.parse(f && f[1]); if (!isFinite(s) || !isFinite(e)) return null;
+        s = Math.max(s, Math.ceil(now / step) * step); return e - s >= min ? [s, e] : null;
+      }).filter(Boolean);
+      var wd = fD(mid, { weekday: 'short' }).replace('.', ''), dn = fD(mid, { day: 'numeric' }), mo = fD(mid, { month: 'short' }).replace('.', '');
+      var longDay = fD(mid, { weekday: 'long', day: 'numeric', month: 'long' });
+      return '<div class="ag-day' + (d.date === todayKey ? ' today' : '') + '"><div class="ag-d"><b>' + esc(dn) + '</b><span>' + esc(d.date === todayKey ? 'hoy' : wd) + ' · ' + esc(mo) + '</span></div>' +
+        (slots.length ? slots.map(function (x) {
+          var t = fT(x[0]) + '–' + fT(x[1]);
+          var msg = 'Hola 7TY, me gustaría reservar una sesión de estudio el ' + longDay + ' (hueco libre de ' + fT(x[0]) + ' a ' + fT(x[1]) + '). ¿Está disponible?';
+          return '<a class="ag-slot" href="' + esc(WA + encodeURIComponent(msg)) + '" target="_blank" rel="noopener" data-track="agenda-hueco" data-track-t="Pedir hueco de la agenda" aria-label="Pedir sesión el ' + esc(longDay) + ' de ' + esc(t) + ' por WhatsApp">' + esc(t) + '</a>';
+        }).join('') : '<span class="ag-full">Completo</span>') + '</div>';
+    }).join('');
+    $('#ag-days').innerHTML = html;
+    var age = now - up, h = Math.floor(age / 3600e3);
+    $('#ag-note').textContent = 'Horario del estudio: ' + (a.open || '') + '–' + (a.close || '') + ' (hora de Madrid). Actualizado ' + (h < 1 ? 'hace menos de una hora' : h < 24 ? 'hace ' + h + ' h' : 'hace ' + Math.floor(h / 24) + ' días') + '. El hueco se confirma por WhatsApp antes de la sesión.';
+  }
+  setInterval(function () { if (AGENDA) renderAgenda(); }, 5 * 60e3);
   document.addEventListener('click', function (e) { if (e.target.closest('[data-book-open]')) setTimeout(openBookingFrame, 400); });
   function anyModal() { return !!document.querySelector('.modal:not([hidden])'); }
   var saveFile = function (blob, name) {
@@ -1349,6 +1382,7 @@
   function okUrl(v) { return typeof v === 'string' && /^https:\/\//.test(v) ? v : ''; }
   function okPath(v) { return typeof v === 'string' && /^media\/[a-z0-9._\/-]+\.(mp3|m4a)$/i.test(v) ? v : ''; }
   renderBio();
+  getJSON('content/agenda.json').then(function (a) { if (a) { AGENDA = a; renderAgenda(); } });
   Promise.all(['content/store.json', 'content/bio.json', 'content/beats.json', 'content/projects.json', 'content/studio.json', 'content/legal.json', 'content/stats.json', 'content/radio.json', 'content/wall.json', 'content/extras.json'].map(getJSON)).then(function (r) {
     var store = r[0], bio = r[1], beats = r[2], projects = r[3], studio = r[4], legal = r[5], stats = r[6], radio = r[7], wall = r[8], extras = r[9];
     if (extras) { EXTRAS = parseExtras(extras, okPath); renderExtras(); }

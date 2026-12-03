@@ -1,0 +1,60 @@
+# Cada hora lee el calendario de Apple (iCloud) y actualiza content/agenda.json,
+# que la web usa para enseñar los huecos libres del estudio.
+#
+# El enlace del calendario NO va aquí (el repo es público y el enlace deja ver
+# los títulos de los eventos). Se guarda como secreto:
+#   Settings → Secrets and variables → Actions → New repository secret
+#   Nombre: ICLOUD_CAL_URL   Valor: el enlace webcal://… de Apple Calendar
+#
+# Horario del estudio y demás ajustes: cambia los valores de «env» de abajo.
+
+name: Agenda del estudio
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # cada hora (GitHub a veces lo retrasa unos minutos)
+  workflow_dispatch:        # botón «Run workflow» para actualizar al momento
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+
+jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar
+        run: npm ci --prefix tools --no-audit --no-fund
+
+      - name: Leer el calendario
+        env:
+          AGENDA_ICS_URL: ${{ secrets.ICLOUD_CAL_URL }}
+          AGENDA_DIAS: '14'        # días que se enseñan
+          AGENDA_INICIO: '10:00'   # abre el estudio
+          AGENDA_FIN: '22:00'      # cierra el estudio
+          AGENDA_MINIMO: '60'      # hueco mínimo, en minutos
+          AGENDA_MARGEN: '30'      # margen antes y después de cada evento (desplazamientos), en minutos
+        run: node tools/agenda.mjs
+
+      - name: Guardar si ha cambiado
+        run: |
+          git add content/agenda.json
+          if git diff --cached --quiet; then echo "Nada que guardar."; exit 0; fi
+          git config user.name "agenda-7ty[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Agenda: huecos libres actualizados"
+          for i in 1 2 3; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep 5
+          done
+          exit 1

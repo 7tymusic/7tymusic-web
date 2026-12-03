@@ -1,0 +1,12 @@
+{
+  "name": "7tymusic-agenda",
+  "private": true,
+  "type": "module",
+  "description": "Lee el calendario publicado de iCloud y genera content/agenda.json (solo huecos libres, sin detalles de los eventos).",
+  "scripts": {
+    "agenda": "node agenda.mjs"
+  },
+  "dependencies": {
+    "ical.js": "^2.2.1"
+  }
+}

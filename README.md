@@ -26,6 +26,7 @@ content/
   stats.json          código de GoatCounter para las estadísticas (vacío = no se cuenta nada)
   radio.json          ajustes del drop del viernes y cuñas de voz de Radio 7TY
   wall.json           temas del muro «Hecho con 7TY»
+  agenda.json         huecos libres del estudio (lo genera solo el calendario de Apple, no se edita)
   extras.json         destellos y premio, papelera secreta, modo noche, salvapantallas y estado del estudio
 media/
   beats/              previews MP3 de los beats
@@ -134,6 +135,17 @@ La primera vez que alguien entra en cada visita, la web «arranca»: unas línea
 ## Radio 7TY
 
 El botón **Radio** (barra de arriba, portada y reproductor) pone en aleatorio y sin parar todos los beats visibles y los proyectos con audio, con una sintonía entre canción y canción y, si las has subido, cuñas de voz cada pocas canciones. Si alguien pulsa un beat concreto, la radio se apaga y suena ese beat.
+
+## Agenda en directo (calendario de Apple)
+
+La ventana «disponibilidad.exe» de la sección Estudio enseña los huecos libres de los próximos 14 días, sacados del calendario de Apple. Cada hueco abre WhatsApp con un mensaje ya escrito para pedir esa hora.
+
+- Cada hora, `.github/workflows/agenda.yml` descarga el calendario publicado de iCloud y ejecuta `tools/agenda.mjs`, que guarda en `content/agenda.json` **solo los huecos libres** dentro del horario del estudio. Los títulos, notas y lugares de los eventos nunca llegan a la web.
+- El enlace del calendario se guarda como secreto, no en el código: **Settings → Secrets and variables → Actions → New repository secret**, nombre `ICLOUD_CAL_URL`, valor el enlace `webcal://…`.
+- Horario del estudio, días que se enseñan, hueco mínimo y margen entre eventos: valores de `env` en `.github/workflows/agenda.yml`.
+- Para actualizar al momento: pestaña **Actions → Agenda del estudio → Run workflow**.
+- Los eventos marcados como «libre» en Apple Calendar no cuentan como ocupado. Los de día completo bloquean el día entero.
+- Si la agenda lleva más de 3 días sin actualizarse, la ventana se oculta sola.
 
 ## Estadísticas (GoatCounter)
 
