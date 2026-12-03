@@ -9,10 +9,13 @@
   "night": true,
   "saver": true,
   "status": {
-    "state": "",
-    "slots": null,
+    "state": "pocas",
+    "slots": 2,
     "note": "",
     "until": "",
-    "updated": ""
+    "updated": "2026-12-03T10:35:02.561Z"
+  },
+  "booking": {
+    "url": ""
   }
 }
