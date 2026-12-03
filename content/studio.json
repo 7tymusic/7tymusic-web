@@ -1,5 +1,18 @@
 {
   "photos": [],
-  "reviews": [],
+  "reviews": [
+    {
+      "text": "Encontré mi sonido trabajando con 7ty. Super profesional en lo suyo, siempre trabajando con el. De los mejores del País sin duda.",
+      "who": "Vegga",
+      "what": "Grabación, Mezcla y Master",
+      "stars": 5
+    },
+    {
+      "text": "Hola 7TY, te dejo mi valoración desde la web:\n★★★★★ (5/5)\nArtista: Remau\nServicio: Master\nOpinión: Profesional y trato cercano, muy recomendable!!",
+      "who": "Remau",
+      "what": "Master",
+      "stars": 5
+    }
+  ],
   "ab": []
 }
